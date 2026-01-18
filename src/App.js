@@ -1,23 +1,49 @@
-import logo from './logo.svg';
+import React, { useState, useEffect } from 'react';
+import Header from './components/Header';
+import AddProjectForm from './components/AddProjectForm';
+import SearchBar from './components/SearchBar';
+import ProjectList from './components/ProjectList';
 import './App.css';
 
 function App() {
+  // Load projects from localStorage on initial render
+  const [projects, setProjects] = useState(() => {
+    const savedProjects = localStorage.getItem('portfolioProjects');
+    return savedProjects ? JSON.parse(savedProjects) : [
+      { id: 1, title: 'Project 1', description: 'Description of the project.' },
+      { id: 2, title: 'Project 2', description: 'Description of the project.' },
+      { id: 3, title: 'Project 3', description: 'Description of the project.' }
+    ];
+  });
+
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Save to localStorage whenever projects change
+  useEffect(() => {
+    localStorage.setItem('portfolioProjects', JSON.stringify(projects));
+  }, [projects]);
+
+  const handleAddProject = (newProject) => { //take all projects and add one more
+    setProjects([...projects, newProject]);//take all projects and add one more
+  };
+
+  const handleDeleteProject = (id) => {//filter out the project with the given id
+    setProjects(projects.filter(project => project.id !== id));//keep all  projects except the one with the given id
+  };
+
+  const filteredProjects = projects.filter(project =>
+    project.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    project.description.toLowerCase().includes(searchTerm.toLowerCase()) 
+  );
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="app">
+      <Header />
+      <main className="main-content">
+        <AddProjectForm onAddProject={handleAddProject} />
+        <SearchBar searchTerm={searchTerm} onSearch={setSearchTerm} />
+        <ProjectList projects={filteredProjects} onDelete={handleDeleteProject} />
+      </main>
     </div>
   );
 }
